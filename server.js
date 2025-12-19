@@ -11,13 +11,13 @@ app.use(express.static('public'));
 
 // Categorías y palabras del juego
 const gameData = {
-  "Paquetes de Frutas": ["Manzana", "Plátano", "Naranja", "Fresa", "Uva", "Sandía", "Piña", "Mango", "Durazno", "Cereza", "Limón", "Kiwi", "Papaya", "Coco", "Aguacate", "Arándano", "Frambuesa", "Mora", "Ciruela", "Pera"],
-  "Reino Animal": ["León", "Tigre", "Elefante", "Jirafa", "Cebra", "Mono", "Panda", "Koala", "Canguro", "Pingüino", "Delfín", "Ballena", "Águila", "Búho", "Loro", "Mariposa", "Cocodrilo", "Hipopótamo", "Rinoceronte", "Guepardo", "Gorila", "Oso", "Lobo", "Zorro", "Ciervo"],
+  "Frutas": ["Manzana", "Plátano", "Naranja", "Fresa", "Uva", "Sandía", "Piña", "Mango", "Durazno", "Cereza", "Limón", "Kiwi", "Papaya", "Coco", "Aguacate", "Arándano", "Frambuesa", "Mora", "Ciruela", "Pera"],
+  "Animales": ["León", "Tigre", "Elefante", "Jirafa", "Cebra", "Mono", "Panda", "Koala", "Canguro", "Pingüino", "Delfín", "Ballena", "Águila", "Búho", "Loro", "Mariposa", "Cocodrilo", "Hipopótamo", "Rinoceronte", "Guepardo", "Gorila", "Oso", "Lobo", "Zorro", "Ciervo"],
   "Futbol y Deportes": ["Fútbol", "Baloncesto", "Tenis", "Béisbol", "Soccer", "Hockey", "Golf", "Natación", "Correr", "Ciclismo", "Boxeo", "Lucha", "Surf", "Esquí", "Voleibol", "Cricket", "Rugby", "Bádminton", "Tiro con arco", "Esgrima", "Maratón", "Portero", "Estadio", "Campeonato", "Torneo"],
   "Películas y Entretenimiento": ["Avatar", "Titanic", "Inception", "Vengadores", "Matrix", "Gladiador", "Tiburón", "Rocky", "Frozen", "Shrek", "Joker", "Batman", "Superman", "Spiderman", "La Guerra de las Galaxias", "Harry Potter", "Parque Jurásico", "Terminator", "Depredador", "Alien", "Indiana Jones", "Godzilla", "Transformers", "Piratas del Caribe", "Mujer Maravilla"],
   "Tecnologías e Innovación": ["Computadora", "Teléfono inteligente", "Tableta", "Portátil", "Internet", "WiFi", "Bluetooth", "Cámara", "Televisión", "Radio", "GPS", "Dron", "Robot", "Inteligencia Artificial", "Realidad Virtual", "Computación en la nube", "Base de datos", "Algoritmo", "Red", "Servidor", "Software", "Hardware", "Procesador", "Memoria", "Teclado"],
   "Música e Instrumentos": ["Guitarra", "Piano", "Batería", "Violín", "Saxofón", "Trompeta", "Flauta", "Arpa", "Acordeón", "Armónica", "Jazz", "Rock", "Pop", "Clásica", "Blues", "Ópera", "Sinfonía", "Concierto", "Orquesta", "Banda", "Melodía", "Ritmo", "Armonía", "Compositor", "Director"],
-  "Aula Educativa": ["Matemáticas", "Ciencia", "Historia", "Geografía", "Literatura", "Biología", "Química", "Física", "Arte", "Música", "Filosofía", "Psicología", "Economía", "Sociología", "Astronomía", "Geología", "Botánica", "Zoología", "Álgebra", "Geometría", "Gramática", "Vocabulario", "Enciclopedia", "Laboratorio", "Libro de texto"],
+  "Universidad": ["Matemáticas", "Ciencia", "Historia", "Geografía", "Literatura", "Biología", "Química", "Física", "Arte", "Música", "Filosofía", "Psicología", "Economía", "Sociología", "Astronomía", "Geología", "Botánica", "Zoología", "Álgebra", "Geometría", "Gramática", "Vocabulario", "Enciclopedia", "Laboratorio", "Libro de texto"],
   "Videojuegos": ["Minecraft", "Fortnite", "Roblox", "Among Us", "League of Legends", "Call of Duty", "FIFA", "Pokémon", "Mario", "Zelda", "Sonic", "Pac-Man", "Tetris", "Street Fighter", "Mortal Kombat", "Xbox", "PlayStation", "Nintendo", "Control", "Joystick", "Subir nivel", "Batalla final", "Potenciador", "Puntuación alta", "Multijugador"]
 };
 
@@ -33,7 +33,14 @@ class Room {
     this.gameStarted = false;
     this.category = null;
     this.selectedWord = null;
-    this.impostorId = null;
+    this.impostorIds = [];
+    this.customCategories = {}; // {categoryName: [words]}
+    this.settings = {
+      minPlayers: 3,
+      maxPlayers: 20,
+      numImpostors: 1,
+      showCategoryToImpostor: false
+    };
   }
 
   addPlayer(id, name) {
@@ -49,23 +56,42 @@ class Room {
     this.players.delete(id);
   }
 
+  updateSettings(settings) {
+    this.settings = { ...this.settings, ...settings };
+  }
+
+  addCustomCategory(categoryName, words) {
+    this.customCategories[categoryName] = words;
+  }
+
+  getAllCategories() {
+    return { ...gameData, ...this.customCategories };
+  }
+
   startGame(category) {
     this.gameStarted = true;
     this.category = category;
 
     if (category === 'random') {
-      const categories = Object.keys(gameData);
+      const allCategories = this.getAllCategories();
+      const categories = Object.keys(allCategories);
       this.category = categories[Math.floor(Math.random() * categories.length)];
     }
 
-    const words = gameData[this.category];
+    const allCategories = this.getAllCategories();
+    const words = allCategories[this.category];
     this.selectedWord = words[Math.floor(Math.random() * words.length)];
 
     const playerIds = Array.from(this.players.keys());
-    this.impostorId = playerIds[Math.floor(Math.random() * playerIds.length)];
+    
+    // Seleccionar múltiples impostores
+    this.impostorIds = [];
+    const numImpostors = Math.min(this.settings.numImpostors, playerIds.length - 1);
+    const shuffledIds = [...playerIds].sort(() => Math.random() - 0.5);
+    this.impostorIds = shuffledIds.slice(0, numImpostors);
 
     this.players.forEach((player, id) => {
-      if (id === this.impostorId) {
+      if (this.impostorIds.includes(id)) {
         player.word = "IMPOSTOR";
         player.isImpostor = true;
       } else {
@@ -79,7 +105,7 @@ class Room {
     this.gameStarted = false;
     this.category = null;
     this.selectedWord = null;
-    this.impostorId = null;
+    this.impostorIds = [];
     this.players.forEach(player => {
       player.word = null;
       player.isImpostor = false;
@@ -130,6 +156,11 @@ io.on('connection', (socket) => {
       return;
     }
 
+    if (room.players.size >= room.settings.maxPlayers) {
+      socket.emit('error', { message: 'La sala está llena' });
+      return;
+    }
+
     room.addPlayer(socket.id, playerName);
     socket.join(roomCode);
     
@@ -137,7 +168,8 @@ io.on('connection', (socket) => {
     socket.emit('joinedRoom', {
       roomCode,
       isAdmin,
-      playerName
+      playerName,
+      settings: room.settings
     });
 
     io.to(roomCode).emit('playersUpdate', room.getPlayersList());
@@ -158,8 +190,8 @@ io.on('connection', (socket) => {
       return;
     }
 
-    if (room.players.size < 3) {
-      socket.emit('error', { message: 'Se necesitan al menos 3 jugadores' });
+    if (room.players.size < room.settings.minPlayers) {
+      socket.emit('error', { message: `Se necesitan al menos ${room.settings.minPlayers} jugadores` });
       return;
     }
 
@@ -168,9 +200,10 @@ io.on('connection', (socket) => {
     room.players.forEach((player, id) => {
       io.to(id).emit('gameStarted', {
         word: player.word,
-        category: room.category,
+        category: room.settings.showCategoryToImpostor || !player.isImpostor ? room.category : "???",
         isImpostor: player.isImpostor,
-        totalPlayers: room.players.size
+        totalPlayers: room.players.size,
+        numImpostors: room.settings.numImpostors
       });
     });
 
@@ -196,6 +229,54 @@ io.on('connection', (socket) => {
 
     room.resetGame();
     io.to(roomCode).emit('gameReset');
+    io.to(roomCode).emit('playersUpdate', room.getPlayersList());
+  });
+
+  socket.on('updateSettings', ({ roomCode, settings }) => {
+    const room = rooms.get(roomCode);
+    
+    if (!room) return;
+    
+    if (socket.id !== room.adminId) {
+      socket.emit('error', { message: 'Solo el admin puede cambiar la configuración' });
+      return;
+    }
+
+    room.updateSettings(settings);
+    io.to(roomCode).emit('settingsUpdated', room.settings);
+  });
+
+  socket.on('addCustomCategory', ({ roomCode, categoryName, words }) => {
+    const room = rooms.get(roomCode);
+    
+    if (!room) return;
+    
+    if (socket.id !== room.adminId) {
+      socket.emit('error', { message: 'Solo el admin puede agregar categorías' });
+      return;
+    }
+
+    room.addCustomCategory(categoryName, words);
+    io.to(roomCode).emit('customCategoryAdded', { categoryName, words });
+  });
+
+  socket.on('kickPlayer', ({ roomCode, playerId }) => {
+    const room = rooms.get(roomCode);
+    
+    if (!room) return;
+    
+    if (socket.id !== room.adminId) {
+      socket.emit('error', { message: 'Solo el admin puede expulsar jugadores' });
+      return;
+    }
+
+    if (playerId === room.adminId) {
+      socket.emit('error', { message: 'No puedes expulsarte a ti mismo' });
+      return;
+    }
+
+    room.removePlayer(playerId);
+    io.to(playerId).emit('kicked', { message: 'Has sido expulsado de la sala' });
     io.to(roomCode).emit('playersUpdate', room.getPlayersList());
   });
 

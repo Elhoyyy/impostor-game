@@ -50,27 +50,81 @@
                 <div id="playersSection">
                     <h3>Jugadores en la sala:</h3>
                     <div id="playersList" class="players-list"></div>
-                    <p class="player-count">Jugadores: <span id="playerCount">0</span></p>
+                    <p class="player-count">Jugadores: <span id="playerCount">0</span> / <span id="maxPlayers">20</span></p>
                 </div>
 
                 <!-- Panel de admin -->
                 <div id="adminPanel" class="admin-panel" style="display: none;">
-                    <h3>Panel de Admin</h3>
-                    <div class="category-selection">
-                        <label for="categorySelect">Seleccionar categoría:</label>
-                        <select id="categorySelect" class="category-select">
+                    <div class="admin-header">
+                        <h3>👑 Panel de Administrador</h3>
+                    </div>
+                    
+                    <!-- Configuración de dificultad -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <span class="section-icon">⚙️</span>
+                            <h4>Configuración de Juego</h4>
+                        </div>
+                        
+                        <div class="settings-grid">
+                            <div class="setting-card">
+                                <label class="setting-label">
+                                    <span class="label-icon">🎭</span>
+                                    <span>Número de IMPOSTORES</span>
+                                </label>
+                                <input type="number" id="numImpostors" class="setting-input" min="1" max="5" value="1">
+                            </div>
+
+                            <div class="setting-card">
+                                <label class="setting-label">
+                                    <span class="label-icon">👥</span>
+                                    <span>MÍNIMO de jugadores</span>
+                                </label>
+                                <input type="number" id="minPlayers" class="setting-input" min="2" max="20" value="3">
+                            </div>
+
+                            <div class="setting-card">
+                                <label class="setting-label">
+                                    <span class="label-icon">👥</span>
+                                    <span>MÁXIMO de jugadores</span>
+                                </label>
+                                <input type="number" id="maxPlayersInput" class="setting-input" min="2" max="50" value="20">
+                            </div>
+
+                            <div class="setting-card checkbox-card">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="showCategoryToImpostor" class="custom-checkbox">
+                                    <span class="checkbox-text">
+                                        Mostrar categoría al impostor
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button id="saveSettingsBtn" class="btn btn-save">Guardar Configuración</button>
+                    </div>
+
+
+                    <!-- Selección de categoría -->
+                    <div class="category-section">
+                        <div class="section-header">
+                            <span class="section-icon">📂</span>
+                            <h4>Categoría del Juego</h4>
+                        </div>
+                        <select id="categorySelect" class="category-select-modern">
                             <option value="random">🎲 Categoría Aleatoria</option>
-                            <option value="Paquetes de Frutas">🍎 Paquetes de Frutas</option>
-                            <option value="Reino Animal">🦁 Reino Animal</option>
+                            <option value="Frutas">🍎 Frutas</option>
+                            <option value="Animales">🦁 Animales </option>
                             <option value="Futbol y Deportes">⚽ Fútbol y Deportes</option>
                             <option value="Películas y Entretenimiento">🎬 Películas y Entretenimiento</option>
                             <option value="Tecnologías e Innovación">💻 Tecnologías e Innovación</option>
                             <option value="Música e Instrumentos">🎵 Música e Instrumentos</option>
-                            <option value="Aula Educativa">📚 Aula Educativa</option>
-                            <option value="Clash Royale y Videojuegos">🎮 Videojuegos</option>
+                            <option value="Universidad">📚 Universidad</option>
+                            <option value="Videojuegos">🎮 Videojuegos</option>
                         </select>
                     </div>
-                    <button id="startGameBtn" class="btn btn-success">Iniciar Partida</button>
+
+                    <button id="startGameBtn" class="btn btn-start-game">Iniciar Partida</button>
                 </div>
 
                 <div class="button-group">
@@ -87,6 +141,7 @@
                 <div class="game-info">
                     <p class="category-display">Categoría: <span id="categoryDisplay"></span></p>
                     <p class="players-display">Jugadores: <span id="totalPlayersDisplay"></span></p>
+                    <p class="impostors-display">Impostores: <span id="numImpostorsDisplay">1</span></p>
                 </div>
 
                 <div class="word-reveal">
