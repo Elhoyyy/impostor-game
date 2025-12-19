@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego del Impostor</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Pantalla de inicio -->
+        <div id="startScreen" class="screen active">
+            <div class="card">
+                <h1>🎭 Juego del Impostor</h1>
+                <p class="subtitle">¿Puedes encontrar al impostor?</p>
+                
+                <div class="input-group">
+                    <input type="text" id="playerName" placeholder="Tu nombre" maxlength="20">
+                </div>
+                
+                <div class="button-group">
+                    <button id="createRoomBtn" class="btn btn-primary">Crear Sala (Admin)</button>
+                    <button id="joinRoomBtn" class="btn btn-secondary">Unirse a Sala</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla para unirse -->
+        <div id="joinScreen" class="screen">
+            <div class="card">
+                <h2>Unirse a una Sala</h2>
+                
+                <div class="input-group">
+                    <input type="text" id="roomCodeInput" placeholder="Código de sala" maxlength="6">
+                </div>
+                
+                <div class="button-group">
+                    <button id="confirmJoinBtn" class="btn btn-primary">Unirse</button>
+                    <button id="backToStartBtn" class="btn btn-secondary">Volver</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sala de espera -->
+        <div id="lobbyScreen" class="screen">
+            <div class="card">
+                <h2>Sala: <span id="roomCodeDisplay"></span></h2>
+                <p id="playerRoleDisplay"></p>
+                
+                <div id="playersSection">
+                    <h3>Jugadores en la sala:</h3>
+                    <div id="playersList" class="players-list"></div>
+                    <p class="player-count">Jugadores: <span id="playerCount">0</span></p>
+                </div>
+
+                <!-- Panel de admin -->
+                <div id="adminPanel" class="admin-panel" style="display: none;">
+                    <h3>Panel de Admin</h3>
+                    <div class="category-selection">
+                        <label for="categorySelect">Seleccionar categoría:</label>
+                        <select id="categorySelect" class="category-select">
+                            <option value="random">🎲 Categoría Aleatoria</option>
+                            <option value="Paquetes de Frutas">🍎 Paquetes de Frutas</option>
+                            <option value="Reino Animal">🦁 Reino Animal</option>
+                            <option value="Futbol y Deportes">⚽ Fútbol y Deportes</option>
+                            <option value="Películas y Entretenimiento">🎬 Películas y Entretenimiento</option>
+                            <option value="Tecnologías e Innovación">💻 Tecnologías e Innovación</option>
+                            <option value="Música e Instrumentos">🎵 Música e Instrumentos</option>
+                            <option value="Aula Educativa">📚 Aula Educativa</option>
+                            <option value="Clash Royale y Videojuegos">🎮 Videojuegos</option>
+                        </select>
+                    </div>
+                    <button id="startGameBtn" class="btn btn-success">Iniciar Partida</button>
+                </div>
+
+                <div class="button-group">
+                    <button id="leaveLobbyBtn" class="btn btn-danger">Salir de la Sala</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de juego -->
+        <div id="gameScreen" class="screen">
+            <div class="card">
+                <h2>🎮 Partida en Curso</h2>
+                
+                <div class="game-info">
+                    <p class="category-display">Categoría: <span id="categoryDisplay"></span></p>
+                    <p class="players-display">Jugadores: <span id="totalPlayersDisplay"></span></p>
+                </div>
+
+                <div class="word-reveal">
+                    <h3>Tu palabra es:</h3>
+                    <div id="wordDisplay" class="word-card"></div>
+                    <p id="roleHint" class="role-hint"></p>
+                </div>
+
+                <div id="adminGameControls" style="display: none;">
+                    <button id="resetGameBtn" class="btn btn-warning">Nueva Partida</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mensajes de error -->
+        <div id="errorMessage" class="error-message"></div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
